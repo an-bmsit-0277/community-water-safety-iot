@@ -229,3 +229,7 @@ dist/
 .env.*
 !.env.example
 !**/.env.example
+
+# Preserve frontend source libraries
+!/frontend/src/lib/
+!/frontend/src/lib/**
