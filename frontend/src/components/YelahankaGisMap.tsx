@@ -21,11 +21,11 @@ const hasMaptilerKey = Boolean(maptilerKey)
 
 const TILE_URL = hasMaptilerKey
   ? `https://api.maptiler.com/maps/dataviz-dark/{z}/{x}/{y}.png?key=${maptilerKey}`
-  : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+  : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 
 const TILE_ATTRIBUTION = hasMaptilerKey
   ? '&copy; <a href="https://www.maptiler.com/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 const FALLBACK_NODES: NodeSummary[] = [
   {
@@ -145,7 +145,9 @@ export function YelahankaGisMap({
           <TileLayer
             attribution={TILE_ATTRIBUTION}
             url={TILE_URL}
-            className={hasMaptilerKey ? undefined : 'jalraksha-map-tiles'}
+            tileSize={hasMaptilerKey ? 512 : 256}
+            zoomOffset={hasMaptilerKey ? -1 : 0}
+            className={hasMaptilerKey ? undefined : 'jalraksha-map-tiles-osm'}
           />
 
           {displayNodes.map((node) => {
@@ -244,7 +246,7 @@ export function YelahankaGisMap({
         </MapContainer>
 
         <div className="pointer-events-none absolute right-3 bottom-7 z-[400] rounded-full border border-teal-core/25 bg-surface-2/90 px-3 py-1 font-mono text-[10px] text-slate-blue backdrop-blur-md">
-          {hasMaptilerKey ? 'MAPTILER DARK' : 'CARTO DARK'} • ZOOM 15
+          {hasMaptilerKey ? 'MAPTILER DARK' : 'OSM DARK'} • ZOOM 15
         </div>
       </div>
     </article>

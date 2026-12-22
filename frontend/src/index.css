@@ -74,8 +74,8 @@
   font-family: theme('fontFamily.sans');
 }
 
-.jalraksha-map-tiles {
-  filter: sepia(0.18) hue-rotate(155deg) saturate(1.65) brightness(0.86) contrast(1.1);
+.jalraksha-map-tiles-osm {
+  filter: invert(100%) hue-rotate(192deg) brightness(86%) contrast(96%) saturate(120%);
 }
 
 .leaflet-popup-content-wrapper {
