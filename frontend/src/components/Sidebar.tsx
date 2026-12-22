@@ -1,3 +1,4 @@
+import { hasRecentReading } from '../utils/freshness'
 import { X } from 'lucide-react'
 import { SIDEBAR_NAV_ITEMS } from '../constants/navigation'
 import type { ConnectionState, NavTabId, NodeSummary } from '../types/telemetry'
@@ -101,7 +102,7 @@ export function Sidebar({
 
   const drainNode = nodes.find((n) => n.id === 'DRAIN-01')
   const boreNode = nodes.find((n) => n.id === 'BORE-01')
-  const liveCount = isConnected ? nodes.length : 0
+  const liveCount = isConnected ? nodes.filter(hasRecentReading).length : 0
 
   return (
     <>
@@ -204,24 +205,24 @@ export function Sidebar({
         <div className="rounded-2xl border border-teal-core/20 bg-surface-2/75 p-4 shadow-glass-inner">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-slate-blue">
-              {isConnected ? 'LIVE LINK' : 'RECONNECTING'}
+              {isConnected ? 'API LINK' : 'RECONNECTING'}
             </span>
             <span
               className={[
                 'rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold',
-                isConnected
+                liveCount === 2
                   ? 'border-safe/35 bg-safe/15 text-teal-200'
                   : 'border-warn/35 bg-warn/12 text-warn',
               ].join(' ')}
             >
-              {liveCount}/2 ONLINE
+              {liveCount}/2 RECENT
             </span>
           </div>
 
           <div className="mt-3 space-y-2">
             {[
-              { id: 'DRAIN-01', status: drainNode?.status ?? 'NORMAL' },
-              { id: 'BORE-01', status: boreNode?.status ?? 'SECURE' },
+              { id: 'DRAIN-01', recent: hasRecentReading(drainNode), status: drainNode?.status ?? 'NORMAL' },
+              { id: 'BORE-01', recent: hasRecentReading(boreNode), status: boreNode?.status ?? 'SECURE' },
             ].map((item) => (
               <div
                 key={item.id}
@@ -232,13 +233,13 @@ export function Sidebar({
                     <span
                       className={[
                         'absolute inline-flex h-full w-full animate-signal-ping rounded-full',
-                        nodeDotClass(item.status, isConnected),
+                        nodeDotClass(item.status, isConnected && item.recent),
                       ].join(' ')}
                     />
                     <span
                       className={[
                         'relative inline-flex h-2 w-2 rounded-full',
-                        nodeDotClass(item.status, isConnected),
+                        nodeDotClass(item.status, isConnected && item.recent),
                       ].join(' ')}
                     />
                   </span>
@@ -249,10 +250,10 @@ export function Sidebar({
                 <span
                   className={[
                     'font-mono text-[10px] font-semibold',
-                    nodeTextClass(item.status, isConnected),
+                    nodeTextClass(item.status, isConnected && item.recent),
                   ].join(' ')}
                 >
-                  {isConnected ? item.status : 'SYNCING'}
+                  {!isConnected ? 'SYNCING' : item.recent ? item.status : 'STALE'}
                 </span>
               </div>
             ))}

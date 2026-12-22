@@ -1,3 +1,4 @@
+import { hasRecentReading } from '../utils/freshness'
 import {
   CloudRain,
   Minus,
@@ -29,7 +30,7 @@ export function HeroKpiStrip({
   const drainNode = nodes.find((n) => n.id === 'DRAIN-01' || n.type === 'drainage')
   const boreNode = nodes.find((n) => n.id === 'BORE-01' || n.type === 'borewell')
 
-  const onlineCount = isConnected ? nodes.length : 0
+  const onlineCount = isConnected ? nodes.filter(hasRecentReading).length : 0
   const totalCount = Math.max(nodes.length, 2)
 
   const waterLevel = drainNode?.latest?.water_level_pct ?? null
@@ -86,18 +87,18 @@ export function HeroKpiStrip({
               <span
                 className={[
                   'absolute inline-flex h-full w-full animate-signal-ping rounded-full',
-                  isConnected ? 'bg-safe' : 'bg-warn',
+                  onlineCount === totalCount ? 'bg-safe' : 'bg-warn',
                 ].join(' ')}
               />
               <span
                 className={[
                   'relative inline-flex h-2 w-2 rounded-full',
-                  isConnected ? 'bg-safe' : 'bg-warn',
+                  onlineCount === totalCount ? 'bg-safe' : 'bg-warn',
                 ].join(' ')}
               />
             </span>
             <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-slate-blue">
-              Active Sensor Mesh
+              Readings · Last 30s
             </span>
           </div>
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-core/25 bg-teal-core/12 text-cyan-glow">
@@ -113,10 +114,10 @@ export function HeroKpiStrip({
             <span
               className={[
                 'font-mono text-[11px] font-semibold uppercase tracking-wider',
-                isConnected ? 'text-safe' : 'text-warn',
+                onlineCount === totalCount ? 'text-safe' : 'text-warn',
               ].join(' ')}
             >
-              {isConnected ? 'LIVE' : 'RECONNECTING'}
+              {!isConnected ? 'RECONNECTING' : onlineCount === totalCount ? 'RECENT' : onlineCount ? 'PARTIAL' : 'STALE'}
             </span>
           </div>
 
