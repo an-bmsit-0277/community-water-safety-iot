@@ -1,25 +1,41 @@
-import { useEffect, useState } from 'react'
-import { Cpu, Menu, RefreshCw } from 'lucide-react'
-import type { ConnectionState } from '../types/telemetry'
+import { useState } from 'react'
+import { Cpu, Menu, RefreshCw, Volume2, VolumeX } from 'lucide-react'
+import { POLL_INTERVAL_MS } from '../hooks/useDashboardData'
+import type {
+  Alert,
+  ConnectionState,
+  TelemetryPoint,
+  TimeWindowId,
+} from '../types/telemetry'
+import { getTimestampFreshness } from '../utils/freshness'
+import { ExportReportMenu } from './ExportReportMenu'
 
 interface TopBarProps {
   title: string
   subtitle: string
   connectionState: ConnectionState
+  lastUpdated: Date | null
+  nowMs: number
   isSimulatorOpen: boolean
+  soundEnabled: boolean
+  drainTelemetry: TelemetryPoint[]
+  timeWindow: TimeWindowId
+  activeAlerts: Alert[]
+  recentAlerts: Alert[]
+  onToggleSound: () => void
   onToggleSimulator: () => void
   onOpenMobileMenu: () => void
   onRefreshNow: () => Promise<void>
 }
 
-function formatISTClock(date: Date): string {
+function formatISTClock(nowMs: number): string {
   const formatted = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
     hour12: false,
-  }).format(date)
+  }).format(new Date(nowMs))
   return `${formatted} IST`
 }
 
@@ -27,22 +43,26 @@ export function TopBar({
   title,
   subtitle,
   connectionState,
+  lastUpdated,
+  nowMs,
   isSimulatorOpen,
+  soundEnabled,
+  drainTelemetry,
+  timeWindow,
+  activeAlerts,
+  recentAlerts,
+  onToggleSound,
   onToggleSimulator,
   onOpenMobileMenu,
   onRefreshNow,
 }: TopBarProps) {
-  const [now, setNow] = useState<Date>(() => new Date())
   const [refreshing, setRefreshing] = useState(false)
   const isConnected = connectionState === 'connected'
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNow(new Date())
-    }, 1000)
-
-    return () => window.clearInterval(timer)
-  }, [])
+  const pollSec = Math.round(POLL_INTERVAL_MS / 1000)
+  const apiRefresh = getTimestampFreshness(
+    lastUpdated ? lastUpdated.toISOString() : null,
+    nowMs,
+  )
 
   const handleManualRefresh = async () => {
     setRefreshing(true)
@@ -54,42 +74,46 @@ export function TopBar({
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-teal-core/15 bg-abyss/75 backdrop-blur-xl">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
-        <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-30 border-b border-slate-blue/15 bg-surface-1/90 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-teal-core/25 bg-surface-2/85 text-slate-blue transition-colors duration-300 ease-noomo hover:border-cyan-glow/50 hover:text-ice lg:hidden"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-blue/20 bg-surface-2 text-slate-blue transition-colors duration-150 hover:border-slate-blue/40 hover:text-ice lg:hidden"
           >
             <Menu className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          <div>
-            <h1 className="font-display text-xl font-semibold leading-tight tracking-[-0.025em] text-ice sm:text-2xl">
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-lg font-semibold leading-tight tracking-[-0.02em] text-ice sm:text-xl">
               {title}
             </h1>
-            <p className="hidden text-xs text-slate-blue sm:block">{subtitle}</p>
+            <p className="hidden truncate text-xs text-slate-blue md:block">
+              {subtitle}
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <div
-            className={[
-              'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] font-medium',
+            title={
               isConnected
-                ? 'border-safe/35 bg-safe/12 text-teal-200'
-                : 'border-warn/35 bg-warn/12 text-warn',
+                ? `Backend REST API connected · Last refresh: ${apiRefresh.relativeText} · Polling every ${pollSec}s`
+                : `Backend REST API unreachable · Retrying every ${pollSec}s`
+            }
+            className={[
+              'tabular-telemetry inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-medium',
+              isConnected
+                ? 'border-safe/30 bg-safe/10 text-emerald-300'
+                : 'border-warn/35 bg-warn/10 text-amber-300',
             ].join(' ')}
           >
             <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-              <span
-                className={[
-                  'absolute inline-flex h-full w-full animate-signal-ping rounded-full',
-                  isConnected ? 'bg-safe' : 'bg-warn',
-                ].join(' ')}
-              />
+              {isConnected && (
+                <span className="absolute inline-flex h-full w-full animate-signal-ping rounded-full bg-safe" />
+              )}
               <span
                 className={[
                   'relative inline-flex h-2 w-2 rounded-full',
@@ -97,18 +121,59 @@ export function TopBar({
                 ].join(' ')}
               />
             </span>
-            <span>{isConnected ? 'API LIVE' : 'RECONNECTING'}</span>
-            <span className="opacity-40" aria-hidden="true">
-              •
+            <span>{isConnected ? 'API Connected' : 'Reconnecting'}</span>
+            <span className="hidden opacity-40 sm:inline" aria-hidden="true">
+              ·
             </span>
-            <span className="opacity-80">3s</span>
+            <span className="hidden opacity-85 sm:inline">
+              {lastUpdated ? apiRefresh.relativeText : `${pollSec}s`}
+            </span>
           </div>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={
+              soundEnabled
+                ? 'Mute emergency alert sound'
+                : 'Enable emergency alert sound'
+            }
+            title={
+              soundEnabled
+                ? 'Emergency alert sound enabled (click to mute)'
+                : 'Enable Alert Sound (muted by default)'
+            }
+            className={[
+              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all duration-150 active:scale-[0.98]',
+              soundEnabled
+                ? 'border-safe/35 bg-safe/10 text-emerald-300 hover:bg-safe/15'
+                : 'border-slate-blue/20 bg-surface-2 text-slate-blue hover:border-slate-blue/40 hover:bg-surface-3 hover:text-ice',
+            ].join(' ')}
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span className="hidden md:inline">
+              {soundEnabled ? 'Alert Sound On' : 'Enable Alert Sound'}
+            </span>
+          </button>
+
+          <ExportReportMenu
+            drainTelemetry={drainTelemetry}
+            timeWindow={timeWindow}
+            activeAlerts={activeAlerts}
+            recentAlerts={recentAlerts}
+          />
 
           <button
             type="button"
             onClick={() => void handleManualRefresh()}
             aria-label="Refresh telemetry immediately"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-teal-core/20 bg-surface-2/80 text-slate-blue transition-colors duration-300 ease-noomo hover:border-cyan-glow/50 hover:text-cyan-glow"
+            title={`Refresh API now (auto-polls every ${pollSec}s)`}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-blue/20 bg-surface-2 text-slate-blue transition-all duration-150 hover:border-slate-blue/40 hover:bg-surface-3 hover:text-ice active:scale-95"
           >
             <RefreshCw
               className={['h-3.5 w-3.5', refreshing ? 'animate-spin' : ''].join(' ')}
@@ -117,10 +182,10 @@ export function TopBar({
           </button>
 
           <time
-            dateTime={now.toISOString()}
-            className="tabular-telemetry rounded-full border border-teal-core/20 bg-surface-2/80 px-3.5 py-1.5 font-mono text-xs font-medium text-ice"
+            dateTime={new Date(nowMs).toISOString()}
+            className="tabular-telemetry hidden rounded-lg border border-slate-blue/15 bg-surface-2 px-3 py-1.5 font-mono text-xs font-medium text-ice sm:inline-block"
           >
-            {formatISTClock(now)}
+            {formatISTClock(nowMs)}
           </time>
 
           <button
@@ -128,9 +193,9 @@ export function TopBar({
             onClick={onToggleSimulator}
             aria-expanded={isSimulatorOpen}
             aria-controls="esp32-simulator-drawer"
-            className="inline-flex items-center gap-2 rounded-full border border-cyan-glow/55 bg-gradient-to-r from-teal-core to-cyan-glow px-4 py-2 text-xs font-bold tracking-wide text-abyss shadow-electric-glow transition-all duration-300 ease-noomo hover:brightness-110 active:scale-[0.98] sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-glow/40 bg-cyan-glow px-3 py-1.5 text-xs font-semibold text-abyss transition-all duration-150 ease-noomo hover:bg-cyan-glow/90 active:scale-[0.98] sm:px-3.5 sm:text-[13px]"
           >
-            <Cpu className="h-4 w-4" aria-hidden="true" />
+            <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Simulator</span>
           </button>
         </div>

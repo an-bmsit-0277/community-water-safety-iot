@@ -58,24 +58,24 @@ export function statusBadgeClasses(status: NodeStatus | AlertSeverity): string {
   switch (status) {
     case 'CRITICAL':
     case 'UNSAFE':
-      return 'border-crit/45 bg-crit/15 text-red-300 animate-crit-pulse'
+      return 'border-crit/40 bg-crit/12 text-rose-300'
     case 'WARNING':
-      return 'border-warn/40 bg-warn/15 text-amber-300'
+      return 'border-warn/35 bg-warn/12 text-amber-300'
     case 'NORMAL':
     case 'SECURE':
     default:
-      return 'border-safe/35 bg-safe/15 text-teal-200'
+      return 'border-safe/30 bg-safe/10 text-emerald-300'
   }
 }
 
 export function rainfallBadgeClasses(rainfall: string | null): string {
   switch (rainfall) {
     case 'heavy':
-      return 'border-cyan-glow/45 bg-teal-core/20 text-cyan-glow'
+      return 'border-cyan-glow/35 bg-cyan-glow/12 text-cyan-glow'
     case 'light':
-      return 'border-teal-core/35 bg-teal-core/12 text-teal-200'
+      return 'border-teal-core/30 bg-teal-core/10 text-teal-300'
     default:
-      return 'border-teal-core/20 bg-surface-2/80 text-slate-blue'
+      return 'border-slate-blue/20 bg-surface-3/80 text-slate-blue'
   }
 }
 

@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import L from 'leaflet'
 import { MapPin } from 'lucide-react'
-import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
+import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
 import type { NodeStatus, NodeSummary } from '../types/telemetry'
 import {
   formatISTDateTime,
@@ -12,6 +12,8 @@ import {
 interface YelahankaGisMapProps {
   nodes: NodeSummary[]
   expanded?: boolean
+  focusedNodeId?: string | null
+  focusNonce?: number
 }
 
 const YELAHANKA_CENTER: [number, number] = [13.134, 77.568]
@@ -59,23 +61,54 @@ function createRadarDivIcon(status: NodeStatus): L.DivIcon {
   const colorVar = statusColorVar(status)
   return L.divIcon({
     className: '',
-    iconSize: [40, 40],
-    iconAnchor: [20, 20],
-    popupAnchor: [0, -16],
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+    popupAnchor: [0, -14],
     html: `
       <div class="gis-radar-wrapper">
-        <span class="gis-radar-ring" style="background:color-mix(in srgb, ${colorVar} 24%, transparent);border:1.5px solid ${colorVar};"></span>
-        <span class="gis-radar-core" style="background:${colorVar};box-shadow:0 0 16px ${colorVar};"></span>
+        <span class="gis-radar-ring" style="background:color-mix(in srgb, ${colorVar} 22%, transparent);border:1.5px solid ${colorVar};"></span>
+        <span class="gis-radar-core" style="background:${colorVar};box-shadow:0 0 10px ${colorVar};"></span>
       </div>
     `,
   })
 }
 
+function MapFocusController({
+  focusedNode,
+  focusNonce,
+  markerRefs,
+}: {
+  focusedNode: NodeSummary | undefined
+  focusNonce: number
+  markerRefs: React.RefObject<Record<string, L.Marker | null>>
+}) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (!focusedNode || focusNonce <= 0) return
+    map.setView([focusedNode.latitude, focusedNode.longitude], 16, {
+      animate: true,
+    })
+    const marker = markerRefs.current[focusedNode.id]
+    if (marker) {
+      marker.openPopup()
+    }
+  }, [focusedNode, focusNonce, map, markerRefs])
+
+  return null
+}
+
 export function YelahankaGisMap({
   nodes,
   expanded = false,
+  focusedNodeId = null,
+  focusNonce = 0,
 }: YelahankaGisMapProps) {
   const displayNodes = nodes.length > 0 ? nodes : FALLBACK_NODES
+  const markerRefs = useRef<Record<string, L.Marker | null>>({})
+  const focusedNode = focusedNodeId
+    ? displayNodes.find((n) => n.id === focusedNodeId)
+    : undefined
 
   const iconByStatus = useMemo(() => {
     const statuses: NodeStatus[] = [
@@ -93,47 +126,42 @@ export function YelahankaGisMap({
   }, [])
 
   return (
-    <article className="glass-panel flex flex-col justify-between overflow-hidden p-6">
-      <span
-        aria-hidden="true"
-        className="kpi-accent-line bg-gradient-to-r from-transparent via-teal-core/70 to-transparent"
-      />
-
+    <article className="glass-panel flex flex-col justify-between p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal-core/30 bg-teal-core/15 text-cyan-glow">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-blue/15 bg-surface-3 text-cyan-glow">
             <MapPin className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="font-display text-base font-semibold tracking-[-0.025em] text-ice sm:text-lg">
+            <h2 className="font-display text-base font-semibold tracking-[-0.015em] text-ice">
               Node Map
             </h2>
-            <p className="font-mono text-[11px] text-muted-blue">
-              13.134° N, 77.568° E • YELAHANKA WARD 5 GIS
+            <p className="font-mono text-[11px] text-slate-blue">
+              13.134°N, 77.568°E · Ward 5 GIS
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 font-mono text-[10px]">
-          <span className="inline-flex items-center gap-1.5 text-safe">
-            <span className="h-2 w-2 rounded-full bg-safe shadow-[0_0_8px_var(--color-safe)]" />
-            SAFE
+        <div className="flex items-center gap-3 font-mono text-[11px]">
+          <span className="inline-flex items-center gap-1.5 text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-safe" />
+            Safe
           </span>
-          <span className="inline-flex items-center gap-1.5 text-warn">
-            <span className="h-2 w-2 rounded-full bg-warn shadow-[0_0_8px_var(--color-warn)]" />
-            WARN
+          <span className="inline-flex items-center gap-1.5 text-amber-300">
+            <span className="h-2 w-2 rounded-full bg-warn" />
+            Warn
           </span>
-          <span className="inline-flex items-center gap-1.5 text-crit">
-            <span className="h-2 w-2 rounded-full bg-crit shadow-[0_0_8px_var(--color-crit)]" />
-            CRIT
+          <span className="inline-flex items-center gap-1.5 text-rose-300">
+            <span className="h-2 w-2 rounded-full bg-crit" />
+            Crit
           </span>
         </div>
       </div>
 
       <div
         className={[
-          'relative mt-4 w-full overflow-hidden rounded-xl border border-teal-core/25',
-          expanded ? 'h-[560px]' : 'h-[340px]',
+          'relative mt-3.5 w-full overflow-hidden rounded-xl border border-slate-blue/20',
+          expanded ? 'h-[540px]' : 'h-[310px]',
         ].join(' ')}
       >
         <MapContainer
@@ -150,24 +178,33 @@ export function YelahankaGisMap({
             className={hasMaptilerKey ? undefined : 'jalraksha-map-tiles-osm'}
           />
 
+          <MapFocusController
+            focusedNode={focusedNode}
+            focusNonce={focusNonce}
+            markerRefs={markerRefs}
+          />
+
           {displayNodes.map((node) => {
             const icon =
               iconByStatus.get(node.status) ?? iconByStatus.get('NORMAL')!
             return (
               <Marker
                 key={node.id}
+                ref={(instance) => {
+                  markerRefs.current[node.id] = instance
+                }}
                 position={[node.latitude, node.longitude]}
                 icon={icon}
               >
                 <Popup>
-                  <div className="min-w-[220px] space-y-2 py-0.5">
+                  <div className="min-w-[210px] space-y-2 py-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-xs font-semibold text-cyan-glow">
                         {node.id}
                       </span>
                       <span
                         className={[
-                          'rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase',
+                          'rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase',
                           statusBadgeClasses(node.status),
                         ].join(' ')}
                       >
@@ -184,7 +221,7 @@ export function YelahankaGisMap({
                       </p>
                     </div>
 
-                    <div className="border-t border-teal-core/20 pt-2 font-mono text-[11px] text-slate-blue">
+                    <div className="border-t border-slate-blue/15 pt-2 font-mono text-[11px] text-slate-blue">
                       {node.type === 'drainage' ? (
                         <div className="space-y-1">
                           <div className="flex justify-between">
@@ -217,20 +254,22 @@ export function YelahankaGisMap({
                           <span>Reed Cover</span>
                           <span
                             className={
-                              node.latest?.cover_open ? 'text-crit' : 'text-safe'
+                              node.latest?.cover_open
+                                ? 'text-rose-300'
+                                : 'text-emerald-300'
                             }
                           >
                             {node.latest?.cover_open
                               ? 'OPEN (UNSAFE)'
-                              : 'SEALED (SAFE)'}
+                              : 'SEALED (SECURE)'}
                           </span>
                         </div>
                       )}
                     </div>
 
-                    <div className="border-t border-teal-core/20 pt-1.5 font-mono text-[10px] text-muted-blue">
+                    <div className="border-t border-slate-blue/15 pt-1.5 font-mono text-[10px] text-muted-blue">
                       <div className="tabular-telemetry">
-                        {node.latitude.toFixed(4)}° N, {node.longitude.toFixed(4)}° E
+                        {node.latitude.toFixed(4)}°N, {node.longitude.toFixed(4)}°E
                       </div>
                       <div className="tabular-telemetry">
                         {node.last_seen
@@ -245,8 +284,8 @@ export function YelahankaGisMap({
           })}
         </MapContainer>
 
-        <div className="pointer-events-none absolute right-3 bottom-7 z-[400] rounded-full border border-teal-core/25 bg-surface-2/90 px-3 py-1 font-mono text-[10px] text-slate-blue backdrop-blur-md">
-          {hasMaptilerKey ? 'MAPTILER DARK' : 'OSM DARK'} • ZOOM 15
+        <div className="pointer-events-none absolute right-2.5 bottom-6 z-[400] rounded-md border border-slate-blue/20 bg-surface-1/90 px-2.5 py-0.5 font-mono text-[10px] text-slate-blue">
+          {hasMaptilerKey ? 'MapTiler Dark' : 'OSM Dark'} · Z15
         </div>
       </div>
     </article>
