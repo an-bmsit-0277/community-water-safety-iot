@@ -29,28 +29,28 @@ const ARCHITECTURE_CARDS: ArchitectureCard[] = [
   {
     index: '01',
     nodeTag: 'DRAIN-01',
-    title: 'Rate-of-Rise Engine',
+    title: 'Storm-Drain Flood Early Warning',
     description:
-      'Computes live Δh / Δt surge velocity across Ward 5 storm drains, catching sudden blockages at ≥ 5.0 %/min minutes before street-level overflow crosses the 85% critical threshold.',
-    metricHighlight: 'Δh/Δt ≥ 5.0 %/min • 60% / 85% THRESHOLDS',
+      'Monitors ultrasonic water depth and Δh / Δt rate-of-rise velocity across Ward 5 storm drains, catching sudden blockages at ≥ 5.0 %/min before overflow crosses the 85% critical threshold.',
+    metricHighlight: 'WARN ≥ 60% • CRIT ≥ 85% • SURGE ≥ 5.0 %/min',
     icon: Waves,
   },
   {
     index: '02',
     nodeTag: 'BORE-01',
-    title: 'Magnetic Reed Security',
+    title: 'Borewell Contamination & Tamper Guard',
     description:
-      'Continuously monitors physical hatch continuity on Community Borewell #3, firing immediate UNSAFE breach alerts the instant a public borewell cover is tampered with or left open.',
-    metricHighlight: 'SUB-SECOND REED CIRCUIT BREACH DETECTION',
+      'Protects Community Borewell #3 against hazardous cover openings and surface-runoff contamination using continuous magnetic reed-switch integrity monitoring with instant UNSAFE alerts.',
+    metricHighlight: 'SUB-SECOND HATCH BREACH & QUALITY SAFETY',
     icon: ShieldCheck,
   },
   {
     index: '03',
     nodeTag: 'WARD 5 GIS',
-    title: 'GIS & Hardware-in-the-Loop',
+    title: 'Geospatial Command & Wokwi MQTT',
     description:
-      'Combines dark geospatial Leaflet telemetry mapping across Yelahanka with a live Virtual ESP32 Emulator and Wokwi MQTT bridge directly into FastAPI.',
-    metricHighlight: 'LEAFLET TELEMETRY + WOKWI MQTT & ESP32 BRIDGE',
+      'Pairs a dark Leaflet GIS map of Yelahanka with live Wokwi ESP32 MQTT ingestion and an interactive hardware simulator drawer for real-time emergency drills.',
+    metricHighlight: 'LIVE MQTT BRIDGE • 3s TELEMETRY POLLING',
     icon: MapPin,
   },
 ]
@@ -86,8 +86,8 @@ function LandingEmblem() {
           y2="33"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="var(--bg-surface-1)" stopOpacity="0.9" />
+          <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="var(--bg-surface-1)" stopOpacity="0.92" />
         </linearGradient>
       </defs>
       <path
@@ -100,7 +100,7 @@ function LandingEmblem() {
         d="M18 10.5C18 10.5 13 16.4 13 20C13 22.8 15.2 25 18 25C20.8 25 23 22.8 23 20C23 16.4 18 10.5 18 10.5Z"
         stroke="var(--brand-accent)"
         strokeWidth="1.5"
-        fill="rgba(56, 189, 248, 0.16)"
+        fill="rgba(34, 211, 238, 0.16)"
       />
       <path
         d="M15.4 20.3C15.9 21.6 17.1 22.4 18.5 22.4"
@@ -150,7 +150,7 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
           }
         }
       },
-      { threshold: 0.16 },
+      { threshold: 0.15 },
     )
 
     observer.observe(target)
@@ -167,10 +167,11 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(4,8,18,0.82)_100%)]"
+        className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(ellipse_at_center,transparent_22%,rgba(4,8,15,0.82)_100%)]"
       />
 
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-electric/10 bg-abyss/55 backdrop-blur-xl">
+      {/* Minimal Top HUD */}
+      <header className="fixed inset-x-0 top-0 z-30 border-b border-teal-core/15 bg-abyss/60 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
             <LandingEmblem />
@@ -178,14 +179,14 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
               <span className="font-display text-base font-bold tracking-[0.04em] text-ice">
                 JALRAKSHA
               </span>
-              <span className="font-mono text-[11px] font-medium text-electric/80">
-                // v2.4
+              <span className="font-mono text-[11px] font-medium text-cyan-glow/85">
+                // WARD 5 COMMAND
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-lg border border-electric/15 bg-surface-1/75 px-3 py-1.5 font-mono text-[11px] text-slate-blue backdrop-blur-md md:inline-flex">
+            <div className="hidden items-center gap-2 rounded-full border border-teal-core/20 bg-surface-2/80 px-3.5 py-1.5 font-mono text-[11px] text-slate-blue backdrop-blur-md md:inline-flex">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span
                   className={[
@@ -206,54 +207,56 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
             <button
               type="button"
               onClick={() => onEnterDashboard()}
-              className="inline-flex items-center gap-2 rounded-lg border border-electric/30 bg-surface-1/80 px-3.5 py-1.5 font-mono text-xs font-medium text-ice backdrop-blur-xl transition-all duration-300 ease-noomo hover:border-electric hover:bg-surface-2 hover:shadow-electric-glow"
+              className="inline-flex items-center gap-2 rounded-full border border-teal-core/35 bg-surface-2/85 px-4 py-1.5 font-mono text-xs font-medium text-ice backdrop-blur-md transition-all duration-300 ease-noomo hover:border-cyan-glow hover:bg-surface-3 hover:shadow-teal-glow"
             >
-              <span>Enter Dashboard</span>
-              <ArrowRight className="h-3.5 w-3.5 text-electric" aria-hidden="true" />
+              <span>Enter Command Center</span>
+              <ArrowRight className="h-3.5 w-3.5 text-cyan-glow" aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
 
+      {/* Spatial Viewport Corner Micro-Labels */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed bottom-5 left-8 z-20 hidden font-mono text-[10px] uppercase tracking-[0.18em] text-muted-blue xl:block"
       >
-        SYS.GRID // WARD-05 BENGALURU
+        BMSIT&amp;M 1BSOP308 // WARD-05 YELAHANKA
       </div>
       <div
         aria-hidden="true"
         className="pointer-events-none fixed right-8 bottom-5 z-20 hidden font-mono text-[10px] uppercase tracking-[0.18em] text-muted-blue xl:block"
       >
-        SCROLL TO INSPECT ARCHITECTURE ↓
+        SCROLL TO INSPECT TELEMETRY STACK ↓
       </div>
 
+      {/* Hero Section */}
       <main className="relative z-10">
         <section className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col items-center justify-center px-5 pt-24 pb-16 text-center sm:px-8">
           <div
-            className="reveal-fade-up inline-flex items-center gap-2 rounded-full border border-electric/20 bg-surface-1/75 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-electric backdrop-blur-xl"
+            className="reveal-fade-up inline-flex items-center gap-2 rounded-full border border-teal-core/30 bg-surface-2/80 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-cyan-glow backdrop-blur-md"
             style={{ animationDelay: '60ms' }}
           >
-            <span>[ IOT URBAN HYDRO-SAFETY &amp; TAMPER INTELLIGENCE ]</span>
+            <span>[ REAL-TIME FLOOD &amp; BOREWELL SAFETY TELEMETRY ]</span>
           </div>
 
           <h1
-            className="mt-7 max-w-5xl font-display font-bold uppercase leading-[1.02] tracking-[-0.03em] text-ice"
-            style={{ fontSize: 'clamp(2.75rem, 6vw, 5.5rem)' }}
+            className="mt-7 max-w-5xl font-display font-bold uppercase leading-[1.03] tracking-[-0.03em] text-ice"
+            style={{ fontSize: 'clamp(2.5rem, 5.8vw, 5.25rem)' }}
           >
             <span className="block overflow-hidden py-1">
               <span className="reveal-line" style={{ animationDelay: '140ms' }}>
-                PREDICT URBAN{' '}
-                <span className="bg-gradient-to-r from-electric via-sky-300 to-cobalt bg-clip-text text-transparent">
-                  FLOODING.
+                EARLY WARNING FOR{' '}
+                <span className="bg-gradient-to-r from-cyan-glow via-teal-300 to-teal-core bg-clip-text text-transparent">
+                  URBAN FLOODING.
                 </span>
               </span>
             </span>
             <span className="block overflow-hidden py-1">
               <span className="reveal-line" style={{ animationDelay: '260ms' }}>
-                PREVENT BOREWELL{' '}
-                <span className="bg-gradient-to-r from-cobalt via-electric to-sky-200 bg-clip-text text-transparent">
-                  TRAGEDIES.
+                SAFEGUARD EVERY{' '}
+                <span className="bg-gradient-to-r from-teal-core via-cyan-glow to-teal-200 bg-clip-text text-transparent">
+                  BOREWELL.
                 </span>
               </span>
             </span>
@@ -263,13 +266,16 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
             className="reveal-fade-up mt-6 max-w-2xl text-sm leading-relaxed text-slate-blue sm:text-base md:text-lg"
             style={{ animationDelay: '380ms' }}
           >
-            Real-time ultrasonic storm-drain rate-of-rise (Δh / Δt) analytics and
-            magnetic reed-switch borewell cover protection engineered for Ward 5,
-            Yelahanka, Bengaluru.
+            High-contrast IoT command center for Ward 5, Yelahanka, Bengaluru —
+            uniting ultrasonic storm-drain surge detection (
+            <span className="font-mono text-cyan-glow">DRAIN-01</span>) and
+            borewell contamination &amp; hatch tamper protection (
+            <span className="font-mono text-cyan-glow">BORE-01</span>).
           </p>
 
+          {/* Live Backend Telemetry Ticker Pill */}
           <div
-            className="reveal-fade-up mt-7 inline-flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-2xl border border-electric/20 bg-surface-1/80 px-4 py-2.5 font-mono text-[11px] backdrop-blur-xl shadow-glass-inner"
+            className="reveal-fade-up mt-7 inline-flex max-w-full flex-wrap items-center justify-center gap-x-3.5 gap-y-2 rounded-2xl border border-teal-core/25 bg-surface-2/80 px-4.5 py-2.5 font-mono text-[11px] backdrop-blur-md shadow-glass-inner"
             style={{ animationDelay: '460ms' }}
           >
             <span className="inline-flex items-center gap-2 text-ice">
@@ -289,28 +295,28 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
               </span>
               <span className="font-semibold">
                 {livePreview
-                  ? `WARD 5 MESH: ${nodesOnline}/2 NODES ONLINE`
+                  ? `WARD 5 MESH: ${nodesOnline}/2 NODES LIVE`
                   : previewError
-                    ? 'WARD 5 MESH: API STANDBY'
+                    ? 'WARD 5 MESH: BACKEND STANDBY'
                     : 'WARD 5 MESH: SYNCING TELEMETRY...'}
               </span>
             </span>
 
             {livePreview && (
               <>
-                <span className="text-electric/30" aria-hidden="true">
+                <span className="text-teal-core/40" aria-hidden="true">
                   •
                 </span>
                 <span className="tabular-telemetry text-slate-blue">
                   DRAIN-01:{' '}
-                  <strong className="text-electric">
+                  <strong className="text-cyan-glow">
                     {drainNode?.latest?.water_level_pct !== null &&
                     drainNode?.latest?.water_level_pct !== undefined
                       ? `${drainNode.latest.water_level_pct.toFixed(1)}%`
                       : '—'}
                   </strong>
                 </span>
-                <span className="text-electric/30" aria-hidden="true">
+                <span className="text-teal-core/40" aria-hidden="true">
                   •
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-slate-blue">
@@ -328,17 +334,18 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
             )}
           </div>
 
+          {/* Upgraded Magnetic CTA Buttons */}
           <div
             className="reveal-fade-up mt-9 flex flex-wrap items-center justify-center gap-4"
             style={{ animationDelay: '540ms' }}
           >
             <MagneticButton
               onClick={() => onEnterDashboard()}
-              className="group inline-flex items-center gap-3 rounded-full border border-electric/45 bg-cobalt px-7 py-3.5 font-display text-sm font-semibold uppercase tracking-[0.08em] text-ice shadow-electric-glow hover:border-electric hover:bg-cobalt/90"
+              className="group inline-flex items-center gap-3 rounded-full border border-cyan-glow/60 bg-gradient-to-r from-teal-core to-cyan-glow px-7 py-3.5 font-display text-sm font-bold uppercase tracking-[0.08em] text-abyss shadow-electric-glow hover:brightness-110"
             >
-              <span>LAUNCH MISSION CONTROL</span>
+              <span>LAUNCH COMMAND CENTER</span>
               <ArrowRight
-                className="h-4 w-4 text-electric transition-transform duration-300 ease-noomo group-hover:translate-x-1"
+                className="h-4 w-4 transition-transform duration-300 ease-noomo group-hover:translate-x-1"
                 aria-hidden="true"
               />
             </MagneticButton>
@@ -346,32 +353,33 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
             <MagneticButton
               strength={0.18}
               onClick={() => onEnterDashboard({ openSimulator: true })}
-              className="group inline-flex items-center gap-2.5 rounded-full border border-electric/25 bg-surface-1/80 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-ice backdrop-blur-xl hover:border-electric/60 hover:bg-surface-2"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-teal-core/30 bg-surface-2/85 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-ice backdrop-blur-md hover:border-cyan-glow/70 hover:bg-surface-3 hover:shadow-teal-glow"
             >
-              <Cpu className="h-4 w-4 text-electric" aria-hidden="true" />
+              <Cpu className="h-4 w-4 text-cyan-glow" aria-hidden="true" />
               <span>OPEN ESP32 SIMULATOR</span>
             </MagneticButton>
           </div>
         </section>
 
+        {/* Scroll-Reveal 3-Card Telemetry Architecture Showcase */}
         <section
           ref={showcaseRef}
-          aria-label="JalRaksha System Architecture"
+          aria-label="JalRaksha Telemetry Architecture"
           className="mx-auto w-full max-w-[1320px] px-5 py-20 sm:px-8"
         >
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-electric/15 pb-6">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-teal-core/15 pb-6">
             <div>
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-electric">
-                SYSTEM ARCHITECTURE // WARD 5 DEPLOYMENT
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-cyan-glow">
+                CIVIC TELEMETRY ARCHITECTURE // WARD 5 YELAHANKA
               </span>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-ice sm:text-4xl">
-                Three-Layer Civic Telemetry Defense
+                Built for Zero-Lag Water Safety Response
               </h2>
             </div>
             <p className="max-w-md text-sm text-slate-blue">
-              From ultrasonic water-column telemetry to magnetic reed-switch
-              tamper detection, every signal is classified and mapped in real
-              time.
+              Continuous flood-depth analytics, physical borewell tamper
+              detection, and live spatial visibility for Bengaluru ward
+              engineers.
             </p>
           </div>
 
@@ -381,22 +389,25 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
               return (
                 <article
                   key={card.index}
-                  style={{
-                    transitionDelay: `${idx * 120}ms`,
-                  }}
+                  style={{ transitionDelay: `${idx * 120}ms` }}
                   className={[
-                    'glass-panel flex flex-col justify-between p-7 transition-all duration-700 ease-noomo',
+                    'glass-panel flex flex-col justify-between overflow-hidden p-7 transition-all duration-700 ease-noomo',
                     cardsVisible
                       ? 'translate-y-0 opacity-100'
                       : 'translate-y-8 opacity-0',
                   ].join(' ')}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="kpi-accent-line bg-gradient-to-r from-transparent via-cyan-glow/65 to-transparent"
+                  />
+
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="font-mono text-xs font-semibold tracking-[0.16em] text-electric">
+                      <span className="font-mono text-xs font-semibold tracking-[0.16em] text-cyan-glow">
                         {card.index} // {card.nodeTag}
                       </span>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-electric/25 bg-cobalt/15 text-electric">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-core/30 bg-teal-core/12 text-cyan-glow">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
                     </div>
@@ -409,7 +420,7 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
                     </p>
                   </div>
 
-                  <div className="mt-7 border-t border-electric/12 pt-4 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-electric/85">
+                  <div className="mt-7 border-t border-teal-core/15 pt-4 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-teal-core">
                     {card.metricHighlight}
                   </div>
                 </article>
@@ -418,21 +429,22 @@ export function LandingPage({ onEnterDashboard }: LandingPageProps) {
           </div>
         </section>
 
-        <footer className="border-t border-electric/15 bg-surface-1/55 backdrop-blur-xl">
+        {/* Minimal Editorial Footer */}
+        <footer className="border-t border-teal-core/15 bg-surface-1/65 backdrop-blur-md">
           <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-4 px-5 py-8 sm:px-8">
             <div className="flex items-center gap-3">
               <LandingEmblem />
               <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-slate-blue">
-                BENGALURU CIVIC INFRASTRUCTURE PROTOTYPE • WARD 5 YELAHANKA
+                JALRAKSHA • BMSIT&amp;M 1BSOP308 • WARD 5 YELAHANKA, BENGALURU
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => onEnterDashboard()}
-              className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-electric transition-colors duration-300 ease-noomo hover:text-ice"
+              className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan-glow transition-colors duration-300 ease-noomo hover:text-ice"
             >
-              <span>Launch Live Dashboard</span>
+              <span>Open Live Dashboard</span>
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-300 ease-noomo group-hover:translate-x-1"
                 aria-hidden="true"

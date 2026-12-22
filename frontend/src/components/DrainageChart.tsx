@@ -42,9 +42,9 @@ interface ChartDatum {
 }
 
 const WINDOW_OPTIONS: { id: TimeWindowId; label: string; hours: number }[] = [
-  { id: '2h', label: 'Last 2 Hours', hours: 2 },
-  { id: '12h', label: 'Last 12 Hours', hours: 12 },
-  { id: '48h', label: 'Full 48 Hours', hours: 48 },
+  { id: '2h', label: 'Last 2H', hours: 2 },
+  { id: '12h', label: 'Last 12H', hours: 12 },
+  { id: '48h', label: 'Full 48H', hours: 48 },
 ]
 
 interface CustomTooltipProps {
@@ -58,8 +58,8 @@ function HydrographTooltip({ active, payload }: CustomTooltipProps) {
   const ror = point.rate_of_rise ?? 0
 
   return (
-    <div className="min-w-[220px] rounded-xl border border-electric/30 bg-surface-1/95 p-3.5 shadow-glass-inner backdrop-blur-xl">
-      <div className="flex items-center justify-between gap-3 border-b border-electric/15 pb-2">
+    <div className="min-w-[225px] rounded-xl border border-teal-core/35 bg-surface-2/95 p-3.5 shadow-glass-inner backdrop-blur-md">
+      <div className="flex items-center justify-between gap-3 border-b border-teal-core/15 pb-2">
         <span className="tabular-telemetry font-mono text-[11px] text-slate-blue">
           {formatISTDateTime(point.ts)}
         </span>
@@ -68,7 +68,7 @@ function HydrographTooltip({ active, payload }: CustomTooltipProps) {
       <div className="mt-2.5 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs text-slate-blue">Water Level</span>
-          <span className="tabular-telemetry font-mono text-sm font-semibold text-electric">
+          <span className="tabular-telemetry font-mono text-sm font-semibold text-cyan-glow">
             {point.water_level_pct.toFixed(1)}%
           </span>
         </div>
@@ -166,10 +166,15 @@ export function DrainageChart({
     (chartData.length > 0 ? chartData[chartData.length - 1].rainfall : 'none')
 
   return (
-    <article className="glass-panel flex flex-col justify-between p-6">
+    <article className="glass-panel flex flex-col justify-between overflow-hidden p-6">
+      <span
+        aria-hidden="true"
+        className="kpi-accent-line bg-gradient-to-r from-transparent via-cyan-glow/60 to-transparent"
+      />
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-electric/25 bg-cobalt/15 text-electric">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal-core/30 bg-teal-core/15 text-cyan-glow">
             <Waves className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
@@ -188,16 +193,15 @@ export function DrainageChart({
               </span>
             </div>
             <p className="font-mono text-[11px] text-muted-blue">
-              DRAIN-01 • WARD 5 STORM DRAIN (IST)
+              DRAIN-01 • WARD 5 STORM DRAIN HYDROGRAPH (IST)
             </p>
           </div>
         </div>
 
-        {/* Time-Window Filter Pills */}
         <div
           role="group"
           aria-label="Hydrograph time window"
-          className="inline-flex rounded-lg border border-electric/15 bg-surface-2/75 p-1"
+          className="inline-flex rounded-full border border-teal-core/20 bg-surface-1/80 p-1"
         >
           {WINDOW_OPTIONS.map((opt) => {
             const active = opt.id === timeWindow
@@ -207,9 +211,9 @@ export function DrainageChart({
                 type="button"
                 onClick={() => onTimeWindowChange(opt.id)}
                 className={[
-                  'rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-all duration-300 ease-noomo',
+                  'rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition-all duration-300 ease-noomo',
                   active
-                    ? 'bg-cobalt text-ice shadow-electric-glow'
+                    ? 'bg-gradient-to-r from-teal-core to-cyan-glow text-abyss shadow-teal-glow'
                     : 'text-slate-blue hover:text-ice',
                 ].join(' ')}
               >
@@ -220,11 +224,11 @@ export function DrainageChart({
         </div>
       </div>
 
-      {/* Window Telemetry Metrics Strip */}
-      <div className="mt-4 flex flex-wrap items-center gap-4 border-y border-electric/10 py-2.5 font-mono text-[11px]">
+      {/* Telemetry Summary Strip */}
+      <div className="mt-4 flex flex-wrap items-center gap-4 border-y border-teal-core/15 py-2.5 font-mono text-[11px]">
         <div className="flex items-center gap-1.5">
           <span className="text-muted-blue">LIVE:</span>
-          <span className="tabular-telemetry font-semibold text-electric">
+          <span className="tabular-telemetry font-semibold text-cyan-glow">
             {chartData.length ? `${stats.current.toFixed(1)}%` : '—'}
           </span>
         </div>
@@ -266,7 +270,7 @@ export function DrainageChart({
         </div>
       </div>
 
-      {/* Recharts AreaChart */}
+      {/* Glowing Recharts AreaChart */}
       <div
         className={[
           'mt-4 w-full',
@@ -274,7 +278,7 @@ export function DrainageChart({
         ].join(' ')}
       >
         {chartData.length === 0 ? (
-          <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-electric/20 bg-surface-2/35 font-mono text-xs text-slate-blue">
+          <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-teal-core/25 bg-surface-1/45 font-mono text-xs text-slate-blue">
             Awaiting DRAIN-01 telemetry stream...
           </div>
         ) : (
@@ -284,15 +288,23 @@ export function DrainageChart({
               margin={{ top: 14, right: 16, left: -12, bottom: 4 }}
             >
               <defs>
-                <linearGradient id="jalrakshaDrainFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity={0.35} />
+                <linearGradient id="jalrakshaTealFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--brand-accent)" stopOpacity={0.38} />
+                  <stop offset="55%" stopColor="var(--brand-primary)" stopOpacity={0.14} />
                   <stop offset="100%" stopColor="var(--brand-primary)" stopOpacity={0.0} />
                 </linearGradient>
+                <filter id="cyanLineGlow" x="-10%" y="-20%" width="120%" height="140%">
+                  <feGaussianBlur stdDeviation="2.2" result="glow" />
+                  <feMerge>
+                    <feMergeNode in="glow" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
               </defs>
 
               <CartesianGrid
-                stroke="rgba(56, 189, 248, 0.08)"
-                strokeDasharray="3 3"
+                stroke="rgba(45, 212, 191, 0.09)"
+                strokeDasharray="4 4"
                 vertical={false}
               />
 
@@ -305,7 +317,7 @@ export function DrainageChart({
                   fontFamily: 'JetBrains Mono',
                 }}
                 tickLine={false}
-                axisLine={{ stroke: 'rgba(56, 189, 248, 0.14)' }}
+                axisLine={{ stroke: 'rgba(45, 212, 191, 0.16)' }}
                 minTickGap={34}
               />
 
@@ -319,13 +331,13 @@ export function DrainageChart({
                   fontFamily: 'JetBrains Mono',
                 }}
                 tickLine={false}
-                axisLine={{ stroke: 'rgba(56, 189, 248, 0.14)' }}
+                axisLine={{ stroke: 'rgba(45, 212, 191, 0.16)' }}
                 tickFormatter={(value: number) => `${value}%`}
               />
 
               <Tooltip
                 content={<HydrographTooltip />}
-                cursor={{ stroke: 'rgba(56, 189, 248, 0.4)', strokeDasharray: '4 4' }}
+                cursor={{ stroke: 'rgba(34, 211, 238, 0.45)', strokeDasharray: '4 4' }}
               />
 
               <ReferenceLine
@@ -361,8 +373,11 @@ export function DrainageChart({
                 dataKey="water_level_pct"
                 stroke="var(--brand-accent)"
                 strokeWidth={2.5}
-                fill="url(#jalrakshaDrainFill)"
-                isAnimationActive={false}
+                fill="url(#jalrakshaTealFill)"
+                filter="url(#cyanLineGlow)"
+                isAnimationActive={true}
+                animationDuration={650}
+                animationEasing="ease-out"
                 activeDot={{
                   r: 5,
                   fill: 'var(--brand-accent)',

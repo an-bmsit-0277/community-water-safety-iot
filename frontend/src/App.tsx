@@ -75,7 +75,7 @@ export function App() {
         window.requestAnimationFrame(() => {
           setIsTransitioning(false)
         })
-      }, 280)
+      }, 260)
     },
     [isTransitioning],
   )
@@ -138,7 +138,7 @@ export function App() {
               {error && (
                 <div
                   role="alert"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-crit/35 bg-crit/12 px-5 py-3.5 backdrop-blur-xl"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-crit/40 bg-crit/12 px-5 py-3.5 backdrop-blur-md"
                 >
                   <div className="flex items-center gap-3">
                     <AlertTriangle
@@ -158,7 +158,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => void refreshNow()}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-crit/35 bg-crit/20 px-3.5 py-1.5 font-mono text-xs font-semibold text-red-100 transition-colors duration-300 ease-noomo hover:bg-crit/30"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-crit/40 bg-crit/20 px-3.5 py-1.5 font-mono text-xs font-semibold text-red-100 transition-colors duration-300 ease-noomo hover:bg-crit/30"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Retry Now</span>
@@ -184,7 +184,10 @@ export function App() {
                       />
                     </div>
                     <div className="xl:col-span-4">
-                      <BorewellSafetyCard node={borewellNode} />
+                      <BorewellSafetyCard
+                        node={borewellNode}
+                        recentAlerts={recentAlerts}
+                      />
                     </div>
                   </div>
 

@@ -52,11 +52,21 @@ export function AlertFeed({
   }
 
   return (
-    <article className="glass-panel flex flex-col justify-between p-6">
+    <article className="glass-panel flex flex-col justify-between overflow-hidden p-6">
+      <span
+        aria-hidden="true"
+        className={[
+          'kpi-accent-line bg-gradient-to-r',
+          activeAlerts.length > 0
+            ? 'from-transparent via-crit/85 to-transparent'
+            : 'from-transparent via-teal-core/65 to-transparent',
+        ].join(' ')}
+      />
+
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-electric/25 bg-cobalt/15 text-electric">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal-core/30 bg-teal-core/15 text-cyan-glow">
               <BellRing className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
@@ -72,7 +82,7 @@ export function AlertFeed({
           <div
             role="tablist"
             aria-label="Alert filter"
-            className="inline-flex rounded-lg border border-electric/15 bg-surface-2/75 p-1"
+            className="inline-flex rounded-full border border-teal-core/20 bg-surface-1/80 p-1"
           >
             {(
               [
@@ -80,7 +90,7 @@ export function AlertFeed({
                 { id: 'active', label: `Active (${activeAlerts.length})` },
                 {
                   id: 'acknowledged',
-                  label: `Acknowledged (${acknowledgedAlerts.length})`,
+                  label: `Acked (${acknowledgedAlerts.length})`,
                 },
               ] as const
             ).map((tab) => {
@@ -93,9 +103,9 @@ export function AlertFeed({
                   aria-selected={selected}
                   onClick={() => setFilterTab(tab.id)}
                   className={[
-                    'rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-all duration-300 ease-noomo',
+                    'rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition-all duration-300 ease-noomo',
                     selected
-                      ? 'bg-cobalt text-ice shadow-electric-glow'
+                      ? 'bg-gradient-to-r from-teal-core to-cyan-glow text-abyss shadow-teal-glow'
                       : 'text-slate-blue hover:text-ice',
                   ].join(' ')}
                 >
@@ -107,7 +117,7 @@ export function AlertFeed({
         </div>
 
         {ackError && (
-          <div className="mt-3 rounded-lg border border-crit/35 bg-crit/12 px-3 py-2 font-mono text-xs text-red-300">
+          <div className="mt-3 rounded-xl border border-crit/40 bg-crit/12 px-3 py-2 font-mono text-xs text-red-300">
             {ackError}
           </div>
         )}
@@ -119,9 +129,9 @@ export function AlertFeed({
           ].join(' ')}
         >
           {displayedAlerts.length === 0 ? (
-            <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-electric/15 bg-surface-2/35 p-6 text-center">
+            <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-teal-core/20 bg-surface-1/45 p-6 text-center">
               <CheckCircle2
-                className="h-8 w-8 text-safe/80"
+                className="h-8 w-8 text-safe/85"
                 aria-hidden="true"
               />
               <p className="mt-3 font-display text-sm font-semibold text-ice">
@@ -137,29 +147,37 @@ export function AlertFeed({
               </p>
             </div>
           ) : (
-            displayedAlerts.map((alert) => {
+            displayedAlerts.map((alert, index) => {
               const isBusy = ackingId === alert.id
+              const accentBorder = alert.acknowledged
+                ? 'border-l-safe/50'
+                : alert.severity === 'CRITICAL'
+                  ? 'border-l-crit'
+                  : 'border-l-warn'
+
               return (
                 <div
                   key={alert.id}
+                  style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
                   className={[
-                    'rounded-xl border p-3.5 transition-all duration-300 ease-noomo',
+                    'animate-alert-slide-in rounded-xl border border-l-[3px] p-3.5 transition-all duration-300 ease-noomo',
+                    accentBorder,
                     alert.acknowledged
-                      ? 'border-electric/10 bg-surface-2/45'
-                      : 'border-electric/25 bg-surface-2/80 hover:border-electric/45',
+                      ? 'border-teal-core/12 bg-surface-1/55 hover:border-teal-core/25'
+                      : 'border-teal-core/25 bg-surface-1/85 hover:border-cyan-glow/45 hover:bg-surface-3/60',
                   ].join(' ')}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={[
-                          'rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase',
+                          'rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase',
                           statusBadgeClasses(alert.severity),
                         ].join(' ')}
                       >
                         {alert.severity}
                       </span>
-                      <span className="rounded-md border border-electric/20 bg-surface-1/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-electric">
+                      <span className="rounded-md border border-teal-core/25 bg-abyss/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-glow">
                         {alert.node_id}
                       </span>
                       <span className="font-mono text-[10px] text-muted-blue">
@@ -168,7 +186,7 @@ export function AlertFeed({
                     </div>
 
                     {alert.acknowledged ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-safe/25 bg-safe/10 px-2.5 py-0.5 font-mono text-[10px] text-safe">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-safe/30 bg-safe/12 px-2.5 py-0.5 font-mono text-[10px] font-medium text-safe">
                         <Check className="h-3 w-3" aria-hidden="true" />
                         ACKED
                       </span>
@@ -177,7 +195,7 @@ export function AlertFeed({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleAck(alert.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-electric/35 bg-cobalt/90 px-3 py-1 font-mono text-[11px] font-semibold text-ice transition-all duration-300 ease-noomo hover:bg-cobalt disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-cyan-glow/45 bg-teal-core/20 px-3 py-1 font-mono text-[11px] font-semibold text-ice transition-all duration-300 ease-noomo hover:border-cyan-glow hover:bg-gradient-to-r hover:from-teal-core hover:to-cyan-glow hover:text-abyss hover:shadow-teal-glow disabled:opacity-60"
                       >
                         {isBusy ? (
                           <Loader2

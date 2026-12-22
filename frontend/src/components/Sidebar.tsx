@@ -43,8 +43,8 @@ function JalRakshaEmblem() {
           y2="33"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="var(--bg-surface-1)" stopOpacity="0.9" />
+          <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity="0.3" />
+          <stop offset="100%" stopColor="var(--bg-surface-1)" stopOpacity="0.92" />
         </linearGradient>
       </defs>
       <path
@@ -57,7 +57,7 @@ function JalRakshaEmblem() {
         d="M18 10.5C18 10.5 13 16.4 13 20C13 22.8 15.2 25 18 25C20.8 25 23 22.8 23 20C23 16.4 18 10.5 18 10.5Z"
         stroke="var(--brand-accent)"
         strokeWidth="1.5"
-        fill="rgba(56, 189, 248, 0.16)"
+        fill="rgba(34, 211, 238, 0.16)"
       />
       <path
         d="M15.4 20.3C15.9 21.6 17.1 22.4 18.5 22.4"
@@ -80,7 +80,7 @@ function nodeTextClass(status: string | undefined, isConnected: boolean): string
   if (!isConnected) return 'text-warn'
   if (status === 'CRITICAL' || status === 'UNSAFE') return 'text-crit'
   if (status === 'WARNING') return 'text-warn'
-  return 'text-safe'
+  return 'text-teal-200'
 }
 
 export function Sidebar({
@@ -109,7 +109,7 @@ export function Sidebar({
         aria-hidden="true"
         onClick={onCloseMobile}
         className={[
-          'fixed inset-0 z-40 bg-abyss/75 backdrop-blur-sm transition-opacity duration-300 ease-noomo lg:hidden',
+          'fixed inset-0 z-40 bg-abyss/80 backdrop-blur-sm transition-opacity duration-300 ease-noomo lg:hidden',
           isMobileOpen
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0',
@@ -119,7 +119,7 @@ export function Sidebar({
       <aside
         aria-label="Primary Navigation"
         className={[
-          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col justify-between border-r border-electric/15 bg-surface-1/90 px-4 py-5 backdrop-blur-2xl shadow-glass-inner transition-transform duration-500 ease-noomo lg:z-30 lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col justify-between border-r border-teal-core/15 bg-abyss/92 px-4 py-5 backdrop-blur-2xl shadow-glass-inner transition-transform duration-500 ease-noomo lg:z-30 lg:translate-x-0',
           isMobileOpen ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
       >
@@ -132,14 +132,14 @@ export function Sidebar({
                 onReturnToLanding()
               }}
               title="Return to Landing Page"
-              className="group flex items-center gap-3 rounded-xl text-left transition-opacity duration-300 ease-noomo hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric/60"
+              className="group flex items-center gap-3 rounded-xl text-left transition-opacity duration-300 ease-noomo hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow/60"
             >
               <JalRakshaEmblem />
               <div>
-                <div className="font-display text-lg font-bold leading-none tracking-[-0.025em] text-ice transition-colors duration-300 ease-noomo group-hover:text-electric">
+                <div className="font-display text-lg font-bold leading-none tracking-[-0.025em] text-ice transition-colors duration-300 ease-noomo group-hover:text-cyan-glow">
                   JalRaksha
                 </div>
-                <p className="mt-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-electric/80">
+                <p className="mt-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-cyan-glow/80">
                   WARD 5 • YELAHANKA
                 </p>
               </div>
@@ -149,7 +149,7 @@ export function Sidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation menu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-electric/15 text-slate-blue transition-colors duration-300 ease-noomo hover:border-electric/40 hover:bg-surface-2 hover:text-ice lg:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-teal-core/20 text-slate-blue transition-colors duration-300 ease-noomo hover:border-cyan-glow/45 hover:bg-surface-2 hover:text-ice lg:hidden"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -157,7 +157,7 @@ export function Sidebar({
 
           <div className="flex flex-col gap-1.5">
             <span className="px-2.5 pb-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-blue">
-              Telemetry Views
+              Command Views
             </span>
             <nav className="flex flex-col gap-1">
               {SIDEBAR_NAV_ITEMS.map((item) => {
@@ -170,16 +170,16 @@ export function Sidebar({
                     onClick={() => handleSelect(item.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className={[
-                      'group relative flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm font-medium transition-all duration-300 ease-noomo',
+                      'group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-all duration-300 ease-noomo',
                       isActive
-                        ? 'border-electric/40 bg-cobalt/20 text-ice shadow-electric-glow'
-                        : 'border-transparent text-slate-blue hover:border-electric/15 hover:bg-surface-2/80 hover:text-ice',
+                        ? 'border-cyan-glow/40 bg-teal-core/15 text-ice shadow-teal-glow'
+                        : 'border-transparent text-slate-blue hover:border-teal-core/20 hover:bg-surface-2/75 hover:text-ice',
                     ].join(' ')}
                   >
                     <span
                       aria-hidden="true"
                       className={[
-                        'absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-electric transition-all duration-300 ease-noomo',
+                        'absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-cyan-glow shadow-[0_0_12px_var(--brand-accent)] transition-all duration-300 ease-noomo',
                         isActive ? 'scale-y-100 opacity-100' : 'scale-y-50 opacity-0',
                       ].join(' ')}
                     />
@@ -187,8 +187,8 @@ export function Sidebar({
                       className={[
                         'h-4 w-4 shrink-0 transition-colors duration-300 ease-noomo',
                         isActive
-                          ? 'text-electric'
-                          : 'text-muted-blue group-hover:text-electric/80',
+                          ? 'text-cyan-glow'
+                          : 'text-muted-blue group-hover:text-cyan-glow/85',
                       ].join(' ')}
                       aria-hidden="true"
                     />
@@ -200,32 +200,32 @@ export function Sidebar({
           </div>
         </div>
 
-        {/* Bottom System Status Card */}
-        <div className="rounded-2xl border border-electric/15 bg-surface-2/70 p-4 shadow-glass-inner">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-blue">
-              Backend: {connectionState}
+        {/* Bottom Live Connection Card */}
+        <div className="rounded-2xl border border-teal-core/20 bg-surface-2/75 p-4 shadow-glass-inner">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-slate-blue">
+              {isConnected ? 'LIVE LINK' : 'RECONNECTING'}
             </span>
             <span
               className={[
-                'rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium',
+                'rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold',
                 isConnected
-                  ? 'border-safe/30 bg-safe/10 text-safe'
+                  ? 'border-safe/35 bg-safe/15 text-teal-200'
                   : 'border-warn/35 bg-warn/12 text-warn',
               ].join(' ')}
             >
-              {liveCount} / 2 LIVE
+              {liveCount}/2 ONLINE
             </span>
           </div>
 
-          <div className="mt-3 space-y-2.5">
+          <div className="mt-3 space-y-2">
             {[
               { id: 'DRAIN-01', status: drainNode?.status ?? 'NORMAL' },
               { id: 'BORE-01', status: boreNode?.status ?? 'SECURE' },
             ].map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between rounded-lg border border-electric/10 bg-surface-1/75 px-2.5 py-2"
+                className="flex items-center justify-between rounded-lg border border-teal-core/15 bg-surface-1/80 px-2.5 py-2"
               >
                 <div className="flex items-center gap-2">
                   <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">

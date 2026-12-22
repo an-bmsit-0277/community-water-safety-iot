@@ -56,20 +56,20 @@ function getLevelFeedback(level: number): {
   if (level >= 85) {
     return {
       label: 'CRITICAL (≥85%)',
-      badgeClass: 'border-crit/40 bg-crit/15 text-red-300',
+      badgeClass: 'border-crit/45 bg-crit/15 text-red-300',
       trackVar: 'var(--color-crit)',
     }
   }
   if (level >= 60) {
     return {
       label: 'WARNING (60–84%)',
-      badgeClass: 'border-warn/35 bg-warn/15 text-amber-300',
+      badgeClass: 'border-warn/40 bg-warn/15 text-amber-300',
       trackVar: 'var(--color-warn)',
     }
   }
   return {
     label: 'SAFE (<60%)',
-    badgeClass: 'border-safe/35 bg-safe/12 text-emerald-300',
+    badgeClass: 'border-safe/35 bg-safe/15 text-teal-200',
     trackVar: 'var(--color-safe)',
   }
 }
@@ -91,9 +91,9 @@ function renderHighlightedJson(value: unknown): ReactNode[] {
     const token = match[0]
     let className = 'text-warn'
     if (token.startsWith('"')) {
-      className = token.endsWith(':') ? 'text-electric' : 'text-safe'
+      className = token.endsWith(':') ? 'text-cyan-glow' : 'text-safe'
     } else if (token === 'true' || token === 'false') {
-      className = token === 'true' ? 'text-electric' : 'text-slate-blue'
+      className = token === 'true' ? 'text-cyan-glow' : 'text-slate-blue'
     } else if (token === 'null') {
       className = 'text-muted-blue'
     }
@@ -209,14 +209,13 @@ export function SimulatorDrawer({
       await transmitSingle(liveManualPayload)
       await onTelemetrySent()
     } catch {
-      // Error surfaced cleanly in JSON inspector
+      // Surfaced in JSON inspector
     } finally {
       setIsSending(false)
       setActiveScenario(null)
     }
   }
 
-  // Scenario 1 — Normal Baseline (32%, none + cover_open: false)
   const runNormalBaseline = async () => {
     if (isSending) return
     setIsSending(true)
@@ -271,7 +270,6 @@ export function SimulatorDrawer({
     }
   }
 
-  // Scenario 2 — Rapid Rise / Blockage (3 sequential payloads: 45% -> 58% -> 68%, heavy, 400ms apart)
   const runRapidRiseBurst = async () => {
     if (isSending) return
     setIsSending(true)
@@ -310,7 +308,6 @@ export function SimulatorDrawer({
     }
   }
 
-  // Scenario 3 — Heavy Monsoon Overflow (91%, heavy)
   const runHeavyMonsoonOverflow = async () => {
     if (isSending) return
     setIsSending(true)
@@ -335,7 +332,6 @@ export function SimulatorDrawer({
     }
   }
 
-  // Scenario 4 — Open Borewell Tamper (cover_open: true)
   const runBorewellTamper = async () => {
     if (isSending) return
     setIsSending(true)
@@ -373,19 +369,18 @@ export function SimulatorDrawer({
 
   return (
     <>
-      {/* Backdrop */}
       <div
         aria-hidden="true"
         onClick={onClose}
         className={[
-          'fixed inset-0 z-40 bg-abyss/70 backdrop-blur-sm transition-opacity duration-500 ease-noomo',
+          'fixed inset-0 z-40 bg-abyss/75 backdrop-blur-sm transition-opacity duration-500 ease-noomo',
           isOpen
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0',
         ].join(' ')}
       />
 
-      {/* Slide-Over Panel */}
+      {/* Floating Glass Control Panel */}
       <aside
         id="esp32-simulator-drawer"
         role="dialog"
@@ -393,26 +388,31 @@ export function SimulatorDrawer({
         aria-labelledby="simulator-drawer-title"
         aria-hidden={!isOpen}
         className={[
-          'fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-[480px] flex-col border-l border-electric/20 bg-surface-1/95 backdrop-blur-2xl shadow-drawer transition-transform duration-500 ease-noomo',
-          isOpen ? 'translate-x-0' : 'translate-x-full',
+          'fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-[470px] flex-col overflow-hidden border-l border-teal-core/25 bg-surface-1/95 backdrop-blur-2xl shadow-drawer transition-transform duration-500 ease-noomo sm:inset-y-3 sm:right-3 sm:h-[calc(100%-1.5rem)] sm:rounded-2xl sm:border',
+          isOpen ? 'translate-x-0' : 'translate-x-[108%]',
         ].join(' ')}
       >
-        {/* Header */}
-        <div className="border-b border-electric/15 px-5 py-4">
+        {/* Top Luminous Edge Accent */}
+        <span
+          aria-hidden="true"
+          className="kpi-accent-line bg-gradient-to-r from-transparent via-cyan-glow/75 to-transparent"
+        />
+
+        <div className="border-b border-teal-core/15 px-5 py-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-electric/35 bg-cobalt/20 text-electric shadow-electric-glow">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-glow/35 bg-teal-core/15 text-cyan-glow shadow-teal-glow">
                 <Cpu className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
                 <h2
                   id="simulator-drawer-title"
-                  className="font-display text-sm font-bold tracking-[0.04em] text-ice sm:text-base"
+                  className="font-display text-sm font-bold tracking-[0.05em] text-ice sm:text-base"
                 >
-                  SIMULATOR
+                  ESP32 SIMULATOR
                 </h2>
                 <p className="font-mono text-[10px] tracking-[0.1em] text-slate-blue">
-                  Virtual ESP32 Telemetry Controls • Yelahanka Ward 5
+                  Floating Telemetry Injector • Ward 5 Yelahanka
                 </p>
               </div>
             </div>
@@ -422,13 +422,12 @@ export function SimulatorDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close simulator drawer"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-electric/15 text-slate-blue transition-colors duration-300 ease-noomo hover:border-electric/45 hover:bg-surface-2 hover:text-ice"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-teal-core/20 text-slate-blue transition-colors duration-300 ease-noomo hover:border-cyan-glow/50 hover:bg-surface-2 hover:text-ice"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          {/* 1. Live Source Indicator Banner */}
           <div className="mt-3.5 rounded-xl border border-safe/30 bg-safe/10 p-3">
             <div className="flex items-center gap-2">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -436,23 +435,22 @@ export function SimulatorDrawer({
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-safe" />
               </span>
               <Wifi className="h-3.5 w-3.5 text-safe" aria-hidden="true" />
-              <span className="font-mono text-[11px] font-semibold text-safe">
+              <span className="font-mono text-[11px] font-semibold text-teal-200">
                 Live Wokwi MQTT bridge active on backend
               </span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-blue">
               Manual controls below let the review panel trigger instant scenarios
-              at any time via <span className="font-mono text-ice">POST /api/v1/telemetry</span>.
+              at any time via{' '}
+              <span className="font-mono text-cyan-glow">POST /api/v1/telemetry</span>.
             </p>
           </div>
         </div>
 
-        {/* Scrollable Content */}
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
-          {/* 2. One-Click Demo Scenario Buttons */}
           <section aria-label="One-click demo scenarios">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-electric">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-glow">
                 One-Click Demo Scenarios
               </span>
               <span className="font-mono text-[10px] text-muted-blue">
@@ -461,16 +459,15 @@ export function SimulatorDrawer({
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {/* Normal Baseline */}
               <button
                 type="button"
                 disabled={isSending}
                 onClick={() => void runNormalBaseline()}
-                className="group flex flex-col justify-between rounded-xl border border-safe/25 bg-surface-2/75 p-3 text-left transition-all duration-300 ease-noomo hover:border-safe/55 hover:bg-surface-2 disabled:opacity-60"
+                className="group flex flex-col justify-between rounded-xl border border-safe/25 bg-surface-2/80 p-3 text-left transition-all duration-300 ease-noomo hover:border-safe/60 hover:bg-surface-3/80 disabled:opacity-60"
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <CheckCircle2 className="h-4 w-4 text-safe" aria-hidden="true" />
-                  <span className="rounded-full border border-safe/30 bg-safe/12 px-2 py-0.5 font-mono text-[9px] font-semibold text-safe">
+                  <span className="rounded-full border border-safe/35 bg-safe/15 px-2 py-0.5 font-mono text-[9px] font-semibold text-teal-200">
                     NORMAL
                   </span>
                 </div>
@@ -484,12 +481,11 @@ export function SimulatorDrawer({
                 </div>
               </button>
 
-              {/* Rapid Rise / Blockage (WARNING) */}
               <button
                 type="button"
                 disabled={isSending}
                 onClick={() => void runRapidRiseBurst()}
-                className="group flex flex-col justify-between rounded-xl border border-warn/30 bg-surface-2/75 p-3 text-left transition-all duration-300 ease-noomo hover:border-warn/60 hover:bg-surface-2 disabled:opacity-60"
+                className="group flex flex-col justify-between rounded-xl border border-warn/30 bg-surface-2/80 p-3 text-left transition-all duration-300 ease-noomo hover:border-warn/60 hover:bg-surface-3/80 disabled:opacity-60"
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <TrendingUp className="h-4 w-4 text-warn" aria-hidden="true" />
@@ -507,12 +503,11 @@ export function SimulatorDrawer({
                 </div>
               </button>
 
-              {/* Heavy Monsoon Overflow (CRITICAL) */}
               <button
                 type="button"
                 disabled={isSending}
                 onClick={() => void runHeavyMonsoonOverflow()}
-                className="group flex flex-col justify-between rounded-xl border border-crit/30 bg-surface-2/75 p-3 text-left transition-all duration-300 ease-noomo hover:border-crit/60 hover:bg-surface-2 disabled:opacity-60"
+                className="group flex flex-col justify-between rounded-xl border border-crit/30 bg-surface-2/80 p-3 text-left transition-all duration-300 ease-noomo hover:border-crit/60 hover:bg-surface-3/80 disabled:opacity-60"
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <CloudRainWind className="h-4 w-4 text-crit" aria-hidden="true" />
@@ -530,12 +525,11 @@ export function SimulatorDrawer({
                 </div>
               </button>
 
-              {/* Open Borewell Tamper (UNSAFE) */}
               <button
                 type="button"
                 disabled={isSending}
                 onClick={() => void runBorewellTamper()}
-                className="group flex flex-col justify-between rounded-xl border border-crit/30 bg-surface-2/75 p-3 text-left transition-all duration-300 ease-noomo hover:border-crit/60 hover:bg-surface-2 disabled:opacity-60"
+                className="group flex flex-col justify-between rounded-xl border border-crit/30 bg-surface-2/80 p-3 text-left transition-all duration-300 ease-noomo hover:border-crit/60 hover:bg-surface-3/80 disabled:opacity-60"
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <ShieldAlert className="h-4 w-4 text-crit" aria-hidden="true" />
@@ -558,7 +552,7 @@ export function SimulatorDrawer({
               <div
                 role="status"
                 aria-live="polite"
-                className="mt-3 rounded-xl border border-warn/30 bg-warn/10 p-3"
+                className="mt-3 rounded-xl border border-warn/35 bg-warn/10 p-3"
               >
                 <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-amber-200">
                   <span className="flex items-center gap-1.5">
@@ -582,19 +576,18 @@ export function SimulatorDrawer({
             )}
           </section>
 
-          {/* 3. Manual Controls */}
           <section
             aria-label="Manual telemetry controls"
-            className="space-y-4 rounded-2xl border border-electric/15 bg-surface-2/60 p-4"
+            className="space-y-4 rounded-2xl border border-teal-core/20 bg-surface-2/70 p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-electric">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-glow">
                 Manual Controls
               </span>
               <div
                 role="tablist"
                 aria-label="Active manual target node"
-                className="inline-flex rounded-full border border-electric/15 bg-surface-1/80 p-0.5"
+                className="inline-flex rounded-full border border-teal-core/20 bg-surface-1/85 p-0.5"
               >
                 {(['DRAIN-01', 'BORE-01'] as const).map((nodeId) => (
                   <button
@@ -609,7 +602,7 @@ export function SimulatorDrawer({
                     className={[
                       'rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold transition-all duration-300 ease-noomo',
                       targetNode === nodeId
-                        ? 'bg-cobalt text-ice shadow-electric-glow'
+                        ? 'bg-gradient-to-r from-teal-core to-cyan-glow text-abyss shadow-teal-glow'
                         : 'text-slate-blue hover:text-ice',
                     ].join(' ')}
                   >
@@ -619,13 +612,12 @@ export function SimulatorDrawer({
               </div>
             </div>
 
-            {/* Drainage Water Level Slider (0–100%) */}
             <div
               className={[
                 'rounded-xl border p-3.5 transition-colors duration-300 ease-noomo',
                 targetNode === 'DRAIN-01'
-                  ? 'border-electric/35 bg-surface-1/75'
-                  : 'border-electric/10 bg-surface-1/40',
+                  ? 'border-cyan-glow/35 bg-surface-1/80'
+                  : 'border-teal-core/15 bg-surface-1/45',
               ].join(' ')}
             >
               <div className="flex items-center justify-between gap-2">
@@ -669,14 +661,13 @@ export function SimulatorDrawer({
                   }}
                 />
                 <div className="mt-1.5 flex justify-between font-mono text-[10px] text-muted-blue">
-                  <span className="text-safe/80">0% SAFE</span>
+                  <span className="text-safe/85">0% SAFE</span>
                   <span className="text-warn/85">60% WARN</span>
                   <span className="text-crit/85">85% CRIT</span>
                   <span>100%</span>
                 </div>
               </div>
 
-              {/* Rainfall Segmented Selector */}
               <div className="mt-3.5">
                 <span className="block text-xs font-medium text-slate-blue">
                   Rainfall Intensity
@@ -684,7 +675,7 @@ export function SimulatorDrawer({
                 <div
                   role="radiogroup"
                   aria-label="Rainfall intensity"
-                  className="mt-2 grid grid-cols-3 gap-1.5 rounded-xl border border-electric/15 bg-abyss/60 p-1"
+                  className="mt-2 grid grid-cols-3 gap-1.5 rounded-xl border border-teal-core/20 bg-abyss/70 p-1"
                 >
                   {RAINFALL_OPTIONS.map((opt) => {
                     const active = rainfall === opt.value
@@ -702,7 +693,7 @@ export function SimulatorDrawer({
                         className={[
                           'rounded-lg py-1.5 font-mono text-xs font-semibold uppercase transition-all duration-300 ease-noomo',
                           active
-                            ? 'bg-cobalt text-ice shadow-electric-glow'
+                            ? 'bg-gradient-to-r from-teal-core to-cyan-glow text-abyss shadow-teal-glow'
                             : 'text-slate-blue hover:text-ice',
                         ].join(' ')}
                       >
@@ -714,13 +705,12 @@ export function SimulatorDrawer({
               </div>
             </div>
 
-            {/* Borewell Magnetic Reed Switch Toggle */}
             <div
               className={[
                 'rounded-xl border p-3.5 transition-colors duration-300 ease-noomo',
                 targetNode === 'BORE-01'
-                  ? 'border-electric/35 bg-surface-1/75'
-                  : 'border-electric/10 bg-surface-1/40',
+                  ? 'border-cyan-glow/35 bg-surface-1/80'
+                  : 'border-teal-core/15 bg-surface-1/45',
               ].join(' ')}
             >
               <span className="block text-xs font-medium text-slate-blue">
@@ -738,8 +728,8 @@ export function SimulatorDrawer({
                   className={[
                     'flex flex-col items-start rounded-xl border p-2.5 text-left transition-all duration-300 ease-noomo',
                     !coverOpen
-                      ? 'border-safe/50 bg-safe/15 text-emerald-200'
-                      : 'border-electric/15 bg-surface-2/60 text-slate-blue hover:text-ice',
+                      ? 'border-safe/50 bg-safe/15 text-teal-200'
+                      : 'border-teal-core/15 bg-surface-2/60 text-slate-blue hover:text-ice',
                   ].join(' ')}
                 >
                   <span className="font-mono text-[11px] font-bold">
@@ -762,7 +752,7 @@ export function SimulatorDrawer({
                     'flex flex-col items-start rounded-xl border p-2.5 text-left transition-all duration-300 ease-noomo',
                     coverOpen
                       ? 'border-crit/55 bg-crit/15 text-red-200'
-                      : 'border-electric/15 bg-surface-2/60 text-slate-blue hover:text-ice',
+                      : 'border-teal-core/15 bg-surface-2/60 text-slate-blue hover:text-ice',
                   ].join(' ')}
                 >
                   <span className="font-mono text-[11px] font-bold">
@@ -775,37 +765,36 @@ export function SimulatorDrawer({
               </div>
             </div>
 
-            {/* Primary "Send Telemetry" Pill Button */}
             <button
               type="button"
               disabled={isSending}
               onClick={() => void handleManualSend()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-electric/45 bg-cobalt px-5 py-2.5 text-sm font-semibold text-ice shadow-electric-glow transition-all duration-300 ease-noomo hover:border-electric hover:bg-cobalt/90 active:scale-[0.99] disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-cyan-glow/55 bg-gradient-to-r from-teal-core to-cyan-glow px-5 py-2.5 text-sm font-bold text-abyss shadow-electric-glow transition-all duration-300 ease-noomo hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
             >
               {isSending && activeScenario === 'manual' ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : targetNode === 'DRAIN-01' ? (
-                <Send className="h-4 w-4 text-electric" aria-hidden="true" />
+                <Send className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <Radio className="h-4 w-4 text-electric" aria-hidden="true" />
+                <Radio className="h-4 w-4" aria-hidden="true" />
               )}
               <span>Send Telemetry</span>
-              <span className="rounded-full bg-abyss/40 px-2 py-0.5 font-mono text-[10px] text-electric">
+              <span className="rounded-full bg-abyss/20 px-2 py-0.5 font-mono text-[10px] font-semibold">
                 {targetNode}
               </span>
             </button>
           </section>
         </div>
 
-        {/* 4. Live JSON Payload Inspector (ink-800 monospace box) */}
+        {/* Live JSON Payload Inspector */}
         <section
           aria-label="Live JSON payload inspector"
-          className="border-t border-electric/20 bg-abyss px-5 py-4"
+          className="border-t border-teal-core/20 bg-abyss/90 px-5 py-4"
         >
-          <div className="rounded-xl border border-electric/20 bg-ink-800 p-3.5 font-mono text-[11px]">
-            <div className="flex items-center justify-between gap-2 border-b border-electric/15 pb-2">
+          <div className="rounded-xl border border-teal-core/25 bg-ink-800 p-3.5 font-mono text-[11px]">
+            <div className="flex items-center justify-between gap-2 border-b border-teal-core/15 pb-2">
               <div className="flex items-center gap-2">
-                <span className="rounded bg-cobalt/25 px-1.5 py-0.5 text-[10px] font-semibold text-electric">
+                <span className="rounded bg-teal-core/20 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-glow">
                   POST
                 </span>
                 <span className="text-ice">/api/v1/telemetry</span>
@@ -814,7 +803,7 @@ export function SimulatorDrawer({
               <button
                 type="button"
                 onClick={() => void handleCopyJson('request')}
-                className="inline-flex items-center gap-1 rounded-full border border-electric/20 bg-surface-2 px-2.5 py-0.5 text-[10px] text-slate-blue transition-colors duration-300 ease-noomo hover:border-electric/45 hover:text-ice"
+                className="inline-flex items-center gap-1 rounded-full border border-teal-core/25 bg-surface-2 px-2.5 py-0.5 text-[10px] text-slate-blue transition-colors duration-300 ease-noomo hover:border-cyan-glow/55 hover:text-ice"
               >
                 {copiedTarget === 'request' ? (
                   <>
@@ -834,7 +823,7 @@ export function SimulatorDrawer({
               <code>{renderHighlightedJson(displayedOutbound)}</code>
             </pre>
 
-            <div className="mt-3 border-t border-electric/15 pt-2.5">
+            <div className="mt-3 border-t border-teal-core/15 pt-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] uppercase tracking-[0.14em] text-muted-blue">
                   HTTP Response
@@ -849,7 +838,7 @@ export function SimulatorDrawer({
                       className={[
                         'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
                         lastResponse.ok
-                          ? 'border-safe/30 bg-safe/15 text-safe'
+                          ? 'border-safe/35 bg-safe/15 text-teal-200'
                           : 'border-crit/35 bg-crit/15 text-crit',
                       ].join(' ')}
                     >
@@ -861,7 +850,7 @@ export function SimulatorDrawer({
                       type="button"
                       onClick={() => void handleCopyJson('response')}
                       aria-label="Copy response JSON"
-                      className="inline-flex items-center rounded-full border border-electric/15 p-1 text-slate-blue hover:border-electric/40 hover:text-ice"
+                      className="inline-flex items-center rounded-full border border-teal-core/20 p-1 text-slate-blue hover:border-cyan-glow/50 hover:text-ice"
                     >
                       {copiedTarget === 'response' ? (
                         <Check className="h-3 w-3 text-safe" aria-hidden="true" />

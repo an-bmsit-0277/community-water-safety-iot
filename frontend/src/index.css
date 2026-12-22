@@ -6,12 +6,12 @@
   --bg-canvas: theme('colors.abyss');
   --bg-surface-1: theme('colors.surface.1');
   --bg-surface-2: theme('colors.surface.2');
-  --bg-glass: rgba(9, 17, 34, 0.72);
-  --border-subtle: rgba(56, 189, 248, 0.14);
-  --border-active: rgba(56, 189, 248, 0.42);
-  --brand-primary: theme('colors.cobalt');
-  --brand-accent: theme('colors.electric');
-  --brand-glow: rgba(56, 189, 248, 0.22);
+  --bg-glass: rgba(13, 22, 38, 0.72);
+  --border-subtle: rgba(45, 212, 191, 0.16);
+  --border-active: rgba(34, 211, 238, 0.42);
+  --brand-primary: theme('colors.teal-core');
+  --brand-accent: theme('colors.cyan-glow');
+  --brand-glow: rgba(34, 211, 238, 0.24);
   --text-primary: theme('colors.ice');
   --text-secondary: theme('colors.slate-blue');
   --text-muted: theme('colors.muted-blue');
@@ -30,27 +30,37 @@
 
   body {
     background-image:
-      radial-gradient(64rem 40rem at 12% -8%, rgba(37, 99, 235, 0.2), transparent 62%),
-      radial-gradient(52rem 36rem at 88% 8%, rgba(56, 189, 248, 0.12), transparent 58%),
-      radial-gradient(48rem 32rem at 72% 96%, rgba(37, 99, 235, 0.12), transparent 65%),
-      linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
-    background-size: auto, auto, auto, 48px 48px, 48px 48px;
+      radial-gradient(66rem 42rem at 10% -6%, rgba(20, 184, 166, 0.16), transparent 60%),
+      radial-gradient(54rem 38rem at 90% 6%, rgba(34, 211, 238, 0.11), transparent 58%),
+      radial-gradient(50rem 34rem at 55% 102%, rgba(11, 18, 32, 0.9), transparent 68%),
+      linear-gradient(180deg, #04080F 0%, #0B1220 100%);
     background-attachment: fixed;
   }
 }
 
 @layer components {
   .glass-panel {
-    @apply rounded-2xl border border-sky-400/15 bg-surface-1/75 backdrop-blur-xl shadow-glass-inner transition-all duration-300 ease-noomo;
+    background: rgba(13, 22, 38, 0.72);
+    border: 1px solid rgba(45, 212, 191, 0.16);
+    @apply relative rounded-2xl backdrop-blur-md shadow-glass-inner transition-all duration-300 ease-noomo;
   }
 
   .glass-panel:hover {
     border-color: var(--border-active);
+    box-shadow:
+      inset 0 1px 0 0 rgba(34, 211, 238, 0.2),
+      0 24px 48px -16px rgba(2, 6, 16, 0.85),
+      0 0 28px -10px rgba(20, 184, 166, 0.26);
   }
 
   .glass-panel-static {
-    @apply border border-sky-400/15 bg-surface-1/75 backdrop-blur-xl shadow-glass-inner;
+    background: rgba(11, 18, 32, 0.78);
+    border: 1px solid rgba(45, 212, 191, 0.16);
+    @apply backdrop-blur-md shadow-glass-inner;
+  }
+
+  .kpi-accent-line {
+    @apply pointer-events-none absolute inset-x-6 top-0 h-[1.5px] rounded-full;
   }
 
   .tabular-telemetry {
@@ -58,30 +68,30 @@
   }
 }
 
-/* Dark Abyssal Leaflet GIS Overrides */
+/* Dark Obsidian-Teal Leaflet GIS Overrides */
 .leaflet-container {
   background: var(--bg-canvas);
   font-family: theme('fontFamily.sans');
 }
 
 .jalraksha-map-tiles {
-  filter: sepia(0.24) hue-rotate(188deg) saturate(1.75) brightness(0.9) contrast(1.08);
+  filter: sepia(0.18) hue-rotate(155deg) saturate(1.65) brightness(0.86) contrast(1.1);
 }
 
 .leaflet-popup-content-wrapper {
-  background: rgba(9, 17, 34, 0.92);
+  background: rgba(13, 22, 38, 0.92);
   color: var(--text-primary);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  border-radius: 14px;
-  backdrop-filter: blur(16px);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
-    0 20px 42px -12px rgba(2, 6, 23, 0.85);
+    inset 0 1px 0 0 rgba(45, 212, 191, 0.16),
+    0 20px 44px -12px rgba(2, 6, 16, 0.9);
 }
 
 .leaflet-popup-tip {
-  background: rgba(9, 17, 34, 0.92);
-  border: 1px solid rgba(56, 189, 248, 0.22);
+  background: rgba(13, 22, 38, 0.92);
+  border: 1px solid rgba(45, 212, 191, 0.24);
 }
 
 .leaflet-popup-close-button {
@@ -90,13 +100,13 @@
 }
 
 .leaflet-popup-close-button:hover {
-  color: var(--text-primary) !important;
+  color: var(--brand-accent) !important;
 }
 
 .leaflet-control-zoom a {
-  background-color: rgba(9, 17, 34, 0.88) !important;
+  background-color: rgba(13, 22, 38, 0.9) !important;
   color: var(--text-primary) !important;
-  border-color: rgba(56, 189, 248, 0.2) !important;
+  border-color: rgba(45, 212, 191, 0.22) !important;
 }
 
 .leaflet-control-zoom a:hover {
@@ -105,7 +115,7 @@
 }
 
 .leaflet-control-attribution {
-  background: rgba(4, 8, 18, 0.78) !important;
+  background: rgba(4, 8, 15, 0.82) !important;
   color: var(--text-muted) !important;
   font-family: theme('fontFamily.mono') !important;
   font-size: 9px !important;
@@ -117,20 +127,20 @@
 
 @keyframes gis-radar-pulse {
   0% {
-    transform: translate(-50%, -50%) scale(0.75);
-    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.72);
+    opacity: 0.9;
   }
   75%,
   100% {
-    transform: translate(-50%, -50%) scale(2.4);
+    transform: translate(-50%, -50%) scale(2.55);
     opacity: 0;
   }
 }
 
 .gis-radar-wrapper {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
 }
 
 .gis-radar-ring {
@@ -154,7 +164,7 @@
   border: 2px solid var(--text-primary);
 }
 
-/* Custom Electric-Blue ESP32 Calibration Slider */
+/* Custom Electric-Teal ESP32 Calibration Slider */
 .esp32-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -171,7 +181,7 @@
   border-radius: 9999px;
   background: var(--brand-accent);
   border: 2px solid var(--text-primary);
-  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22), 0 0 16px rgba(37, 99, 235, 0.8);
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22), 0 0 18px rgba(20, 184, 166, 0.85);
   cursor: pointer;
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -186,16 +196,16 @@
   border-radius: 9999px;
   background: var(--brand-accent);
   border: 2px solid var(--text-primary);
-  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22), 0 0 16px rgba(37, 99, 235, 0.8);
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22), 0 0 18px rgba(20, 184, 166, 0.85);
   cursor: pointer;
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .esp32-slider:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.38), 0 0 20px rgba(37, 99, 235, 0.9);
+  box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.38), 0 0 22px rgba(20, 184, 166, 0.95);
 }
 
-/* Noomo-Inspired Editorial Masked Line Reveal & Spatial Portal Transitions */
+/* Editorial Masked Line Reveal & Entrance Motion */
 @keyframes editorial-reveal {
   0% {
     transform: translateY(108%);
